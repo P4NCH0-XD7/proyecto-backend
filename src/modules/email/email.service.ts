@@ -18,16 +18,14 @@ export class EmailService {
       host: emailHost,
       port: emailPort,
       user: emailUser,
-      hasPass: !!emailPass
+      hasPass: !!emailPass,
     });
 
     if (!emailHost || !emailUser || !emailPass) {
-      console.warn(
-        'Configuración de email incompleta. Usando modo de prueba.',
-      );
+      console.warn('Configuración de email incompleta. Usando modo de prueba.');
       // En modo de prueba, usar un transporte que solo loguea
       this.transporter = nodemailer.createTransport({
-        jsonTransport: true
+        jsonTransport: true,
       });
       return;
     }
@@ -43,14 +41,14 @@ export class EmailService {
         pass: emailPass, // Debe ser una contraseña de aplicación
       },
       tls: {
-        rejectUnauthorized: false // Necesario en algunos entornos
+        rejectUnauthorized: false, // Necesario en algunos entornos
       },
       logger: true,
-      debug: true
+      debug: true,
     };
 
     this.transporter = nodemailer.createTransport(transportConfig);
-    
+
     // Verificar la conexión
     this.transporter.verify((error) => {
       if (error) {
@@ -65,17 +63,15 @@ export class EmailService {
     console.log(`Intentando enviar correo de bienvenida a: ${user.email}`);
 
     const templatePath = path.join(
-      __dirname,
-      '..',
-      '..',
-      '..',
+      process.cwd(),
+      'src',
       'modules',
       'auth',
       'templates',
       'welcome.hbs',
     );
     const source = fs.readFileSync(templatePath, 'utf-8').toString();
-    
+
     const mailOptions = {
       from: `"Sistema Auth" <${process.env.EMAIL_USER}>`,
       to: user.email,
@@ -88,13 +84,13 @@ export class EmailService {
         auth: {
           user: process.env.EMAIL_USER,
           // No mostramos la contraseña por seguridad
-        }
+        },
       });
 
       console.log('Intentando enviar email con las siguientes opciones:', {
         to: mailOptions.to,
         from: mailOptions.from,
-        subject: mailOptions.subject
+        subject: mailOptions.subject,
       });
 
       const info = await this.transporter.sendMail(mailOptions);
@@ -104,7 +100,6 @@ export class EmailService {
         accepted: info.accepted,
         rejected: info.rejected
       });
-
     } catch (error) {
       console.error('Error al enviar email de bienvenida:', {
         error: error.message,
@@ -118,12 +113,10 @@ export class EmailService {
 
   async sendPasswordResetEmail(user: User, code: string) {
     console.log(`Intentando enviar correo de recuperación a: ${user.email}`);
-    
+
     const templatePath = path.join(
-      __dirname,
-      '..',
-      '..',
-      '..',
+      process.cwd(),
+      'src',
       'modules',
       'auth',
       'templates',
@@ -144,9 +137,9 @@ export class EmailService {
       console.log('Intentando enviar email con las siguientes opciones:', {
         to: mailOptions.to,
         from: mailOptions.from,
-        subject: mailOptions.subject
+        subject: mailOptions.subject,
       });
-      
+
       const info = await this.transporter.sendMail(mailOptions);
       console.log('Email enviado exitosamente:', {
         messageId: info.messageId,
@@ -154,7 +147,23 @@ export class EmailService {
         accepted: info.accepted,
         rejected: info.rejected
       });
-      
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
       // Imprimir el código en desarrollo para facilitar pruebas
       if (process.env.NODE_ENV !== 'production') {
         console.log(`[DEV] Código de recuperación para ${user.email}: ${code}`);

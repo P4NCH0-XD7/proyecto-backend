@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { User, UserStatus, UserRole } from '../../entities/user.entity';
 import { AuditLog } from '../../entities/audit-log.entity';
 import * as bcrypt from 'bcrypt';
+import { EmailService } from '../email/email.service'; // Importar EmailService
 
 @Injectable()
 export class UsersService {
@@ -17,6 +18,8 @@ export class UsersService {
 
     @InjectRepository(AuditLog)
     private readonly auditRepo: Repository<AuditLog>,
+
+    private readonly emailService: EmailService, // Inyectar EmailService
   ) {}
 
   // Crear usuario con validaciones
@@ -40,7 +43,8 @@ export class UsersService {
     const user = this.userRepo.create({
       nombre: data.nombre.trim(),
       apellido: data.apellido?.trim() || '',
-      nombreUsuario: data.nombreUsuario?.trim().toLowerCase() || data.nombre.toLowerCase(),
+      nombreUsuario:
+        data.nombreUsuario?.trim().toLowerCase() || data.nombre.toLowerCase(),
       email: data.email.trim().toLowerCase(),
       contraseña: hashedPassword,
       role: (data.role as UserRole) || UserRole.USER,
@@ -48,6 +52,9 @@ export class UsersService {
     });
 
     const savedUser = await this.userRepo.save(user);
+
+    // Enviar correo de bienvenida
+    await this.emailService.sendWelcomeEmail(savedUser);
 
     // Registrar acción en logs
     await this.auditRepo.save({

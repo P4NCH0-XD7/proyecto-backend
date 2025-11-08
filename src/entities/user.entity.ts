@@ -50,9 +50,9 @@ export class User {
   })
   estado: UserStatus;
 
-  @CreateDateColumn({name: 'createdAt'})
+  @CreateDateColumn({ name: 'createdAt' })
   createdAt: Date;
 
-  @UpdateDateColumn( {name: 'updatedAt'})
+  @UpdateDateColumn({ name: 'updatedAt' })
   updatedAt: Date;
 }

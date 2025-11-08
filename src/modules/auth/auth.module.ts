@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common'; // Añadir forwardRef
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
@@ -24,11 +24,11 @@ import { EmailModule } from '../email/email.module';
         expiresIn: '24h',
       },
     }),
-    UsersModule,
+    forwardRef(() => UsersModule), // Envolver UsersModule con forwardRef
     EmailModule,
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, JwtAuthGuard],
-  exports: [AuthService, JwtAuthGuard],
+  exports: [AuthService, JwtAuthGuard, JwtModule, EmailModule], // Exportar EmailModule también
 })
 export class AuthModule {}
